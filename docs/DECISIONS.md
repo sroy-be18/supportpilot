@@ -25,3 +25,10 @@ Template:
 - Decision: Maven build with the wrapper committed to the repo; it downloads Maven 3.9.11 into ~/.m2 on first use. No Spring parent yet, plain Java 25 via maven.compiler.release.
 - Alternatives considered: Gradle, a locally installed Maven only.
 - Trade-off / cost: Maven is verbose XML but is what Spring docs and most employers use; the wrapper needs one download through the proxy the first time.
+
+
+## ADR-003: ConcurrentHashMap for the in-memory repository (2026-12-08, Step 0.2)
+- Context: tickets are stored in a Map and later steps (0.5) use several threads.
+- Decision: ConcurrentHashMap behind a TicketRepository interface; Ticket stays an immutable record, so a status change saves a copy with the same id (replaces, never duplicates).
+- Alternatives considered: HashMap (not thread-safe), synchronized/locks (one lock for everything), atomic computeIfPresent updates, a database (Phase 2).
+- Trade-off / cost: single operations are safe, but read-then-save in changeStatus can lose an update under concurrency (last write wins). Accepted for now; Step 0.5 shows it, Phase 2 fixes it with transactions and optimistic locking (@Version).
