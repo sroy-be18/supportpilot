@@ -19,3 +19,9 @@ Template:
 - Decision: one product, SupportPilot, grown in seven phases from a CLI to a scalable AI-agent system.
 - Alternatives considered: several separate tutorial-style apps.
 - Trade-off / cost: early design choices carry forward, but every change has a real reason to explain in interviews.
+
+## ADR-002: Maven with the Maven wrapper (./mvnw) (2026-12-08, Step 0.1)
+- Context: need a reproducible build on a company laptop where installing tools may need admin rights.
+- Decision: Maven build with the wrapper committed to the repo; it downloads Maven 3.9.11 into ~/.m2 on first use. No Spring parent yet, plain Java 25 via maven.compiler.release.
+- Alternatives considered: Gradle, a locally installed Maven only.
+- Trade-off / cost: Maven is verbose XML but is what Spring docs and most employers use; the wrapper needs one download through the proxy the first time.
