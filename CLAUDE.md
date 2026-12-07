@@ -33,8 +33,7 @@
 8. Use current APIs (Spring Boot 4.x, Spring AI 2.x, Java 25). If unsure about an API, say so
    instead of guessing.
 9. Never hardcode secrets; read them from environment variables (.env is git-ignored).
-10. End every step with: a suggested commit message, 3 "check yourself" questions, and a
-    3-5 line summary I can paste into docs/LEARNING.md.
+10. End every step with: a suggested commit message and 3 "check yourself" questions.
 11. If a step involves a technology choice, add a short entry to docs/DECISIONS.md
     (context, decision, alternatives, trade-off).
 
