@@ -3,6 +3,7 @@ package com.supportpilot.service;
 import com.supportpilot.domain.Priority;
 import com.supportpilot.domain.Status;
 import com.supportpilot.domain.Ticket;
+import com.supportpilot.exception.TicketNotFoundException;
 import com.supportpilot.repository.TicketRepository;
 import java.time.Clock;
 import java.time.Instant;
@@ -13,26 +14,31 @@ import java.util.UUID;
 /** Business operations on tickets. */
 public class TicketService {
 
-    private final TicketRepository repository;
+    private final TicketRepository ticketRepository;
     private final Clock clock;
 
-    public TicketService(TicketRepository repository, Clock clock) {
-        this.repository = repository;
+    public TicketService(TicketRepository ticketRepository, Clock clock) {
+        this.ticketRepository = ticketRepository;
         this.clock = clock;
     }
 
     /** Creates a new OPEN ticket with a generated id and the current time. */
     public Ticket create(String title, String description, Priority priority) {
         Ticket ticket = new Ticket(UUID.randomUUID(), title, description, priority, Status.OPEN, Instant.now(clock));
-        return repository.save(ticket);
+        return ticketRepository.save(ticket);
     }
 
     public Optional<Ticket> findById(UUID id) {
-        return repository.findById(id);
+        return ticketRepository.findById(id);
+    }
+
+    /** Like {@link #findById}, but throws TicketNotFoundException when the ticket does not exist. */
+    public Ticket getById(UUID id) {
+        return ticketRepository.findById(id).orElseThrow(() -> new TicketNotFoundException(id));
     }
 
     public List<Ticket> list() {
-        return repository.findAll();
+        return ticketRepository.findAll();
     }
 
     /**
@@ -40,7 +46,7 @@ public class TicketService {
      * which replaces the old one. Returns empty if the ticket does not exist.
      */
     public Optional<Ticket> changeStatus(UUID id, Status newStatus) {
-        return repository.findById(id).map(existing -> repository.save(new Ticket(
+        return ticketRepository.findById(id).map(existing -> ticketRepository.save(new Ticket(
                 existing.id(),
                 existing.title(),
                 existing.description(),

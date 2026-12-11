@@ -1,10 +1,12 @@
 package com.supportpilot.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.supportpilot.domain.Priority;
 import com.supportpilot.domain.Status;
 import com.supportpilot.domain.Ticket;
+import com.supportpilot.exception.TicketNotFoundException;
 import com.supportpilot.repository.InMemoryTicketRepository;
 import java.time.Clock;
 import java.time.Instant;
@@ -32,6 +34,22 @@ class TicketServiceTest {
     @Test
     void findByIdReturnsEmptyForUnknownTicket() {
         assertThat(service.findById(UUID.randomUUID())).isEmpty();
+    }
+
+    @Test
+    void getByIdReturnsExistingTicket() {
+        Ticket created = service.create("Title", "Desc", Priority.LOW);
+
+        assertThat(service.getById(created.id())).isEqualTo(created);
+    }
+
+    @Test
+    void getByIdThrowsForUnknownTicket() {
+        UUID unknown = UUID.randomUUID();
+
+        assertThatThrownBy(() -> service.getById(unknown))
+                .isInstanceOf(TicketNotFoundException.class)
+                .hasMessageContaining(unknown.toString());
     }
 
     @Test
